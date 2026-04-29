@@ -252,6 +252,8 @@ export default async function ProjectDetailPage({ params }) {
                   key={task.id}
                   task={task}
                   projectName={project.name}
+                  projectId={project.id}
+                  members={projectMembers}
                   defaultOpen={index === 0}
                 />
               ))

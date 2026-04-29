@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import Avatar from "@/components/Avatar";
 import Tag from "@/components/Tag";
+import ProjectEditTaskModal from "@/components/ProjectEditTaskModal";
 
 function formatDate(value) {
   if (!value) {
@@ -105,8 +108,11 @@ function MenuIcon() {
   );
 }
 
-export default function ProjectTaskCard({ task, projectName, defaultOpen = false }) {
+export default function ProjectTaskCard({ task, projectName, projectId, members = [], defaultOpen = false }) {
+  const router = useRouter();
   const [isCommentsOpen, setIsCommentsOpen] = useState(defaultOpen);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const status = getStatusLabel(task.status);
   const assignees = (task?.assignees || [])
     .map((assignment) => assignment?.user)
@@ -121,8 +127,30 @@ export default function ProjectTaskCard({ task, projectName, defaultOpen = false
   const comments = task?.comments || [];
   const dueDate = formatDate(task.dueDate);
 
+  const handleDeleteTask = async () => {
+    if (!confirm("Êtes-vous sûr de vouloir supprimer cette tâche ?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/projects/${projectId}/tasks/${task.id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Impossible de supprimer la tâche.");
+      }
+
+      toast.success("Tâche supprimée.");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Impossible de supprimer la tâche.");
+    }
+  };
+
   return (
-    <article className="box-border flex flex-col gap-[24px] rounded-[10px] border border-[#E5E7EB] bg-white px-[40px] py-[25px]">
+    <>
+      <article className="box-border flex flex-col gap-[24px] rounded-[10px] border border-[#E5E7EB] bg-white px-[40px] py-[25px]">
       <div className="flex items-start justify-between gap-[24px]">
         <div className="min-w-0 flex-1 space-y-[7px]">
           <div className="flex flex-wrap items-center gap-[8px]">
@@ -137,13 +165,42 @@ export default function ProjectTaskCard({ task, projectName, defaultOpen = false
           </p>
         </div>
 
-        <button
-          type="button"
-          className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-[#E5E7EB] bg-white text-[#6B7280]"
-          aria-label="Ouvrir le menu"
-        >
-          <MenuIcon />
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-[#E5E7EB] bg-white text-[#6B7280]"
+            onClick={() => setIsMenuOpen((value) => !value)}
+            aria-label="Ouvrir le menu"
+            aria-expanded={isMenuOpen}
+          >
+            <MenuIcon />
+          </button>
+
+          {isMenuOpen && (
+            <div className="absolute right-0 top-full z-50 mt-1 w-[160px] rounded-[8px] border border-[#E5E7EB] bg-white shadow-lg">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditModalOpen(true);
+                  setIsMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-[8px] px-[16px] py-[12px] text-[14px] leading-[17px] font-inter font-normal text-[#1F1F1F] hover:bg-[#F9FAFB]"
+              >
+                <span>Modifier</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  handleDeleteTask();
+                  setIsMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-[8px] px-[16px] py-[12px] text-[14px] leading-[17px] font-inter font-normal text-[#EF4444] hover:bg-[#FFF5F5]"
+              >
+                <span>Supprimer</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="space-y-[15px]">
@@ -233,5 +290,14 @@ export default function ProjectTaskCard({ task, projectName, defaultOpen = false
 
       <p className="text-[12px] leading-[15px] font-inter font-normal text-[#6B7280]">Projet : {projectName}</p>
     </article>
+
+    <ProjectEditTaskModal
+      isOpen={isEditModalOpen}
+      onClose={() => setIsEditModalOpen(false)}
+      task={task}
+      projectId={projectId}
+      members={members}
+    />
+  </>
   );
 }

@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/site-header";
 import HeaderBoundary from "@/components/header-boundary";
+import ToasterProvider from "@/components/ToasterProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,6 +29,7 @@ export default function RootLayout({ children }) {
           </HeaderBoundary>
           <main className="flex-1">{children}</main>
         </div>
+        <ToasterProvider />
       </body>
     </html>
   );

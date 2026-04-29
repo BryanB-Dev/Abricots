@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import Input from "@/components/Input";
 import Tag from "@/components/Tag";
 import Avatar from "@/components/Avatar";
@@ -124,16 +125,25 @@ export default function ProjectCreateTaskModal({
     );
   };
 
+  const isFormComplete = () => {
+    return (
+      title.trim().length > 0 &&
+      description.trim().length > 0 &&
+      dueDate.trim().length > 0 &&
+      selectedAssigneeIds.length > 0 &&
+      selectedStatus !== ""
+    );
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!title.trim() || !description.trim() || !dueDate) {
-      setFormError("Veuillez compléter les champs obligatoires.");
+    if (!isFormComplete()) {
+      toast.error("Veuillez compléter tous les champs obligatoires.");
       return;
     }
 
     setIsSubmitting(true);
-    setFormError("");
 
     try {
       const response = await fetch(`/api/projects/${projectId}/tasks`, {
@@ -157,9 +167,10 @@ export default function ProjectCreateTaskModal({
       }
 
       closeModal();
+      toast.success("Tâche créée avec succès.");
       router.refresh();
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Impossible de créer la tâche.");
+      toast.error(error instanceof Error ? error.message : "Impossible de créer la tâche.");
     } finally {
       setIsSubmitting(false);
     }
@@ -276,17 +287,17 @@ export default function ProjectCreateTaskModal({
                   </div>
                 </div>
 
-                {formError && (
-                  <p className="text-[12px] leading-[15px] font-inter font-normal text-[#EF4444]">{formError}</p>
-                )}
-
                 <div className="pt-[8px]">
                   <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="flex h-[50px] w-[181px] items-center justify-start rounded-[10px] bg-[#E5E7EB] px-[24px] text-[16px] leading-[19px] font-inter font-normal text-[#9CA3AF] whitespace-nowrap"
+                    disabled={isSubmitting || !isFormComplete()}
+                    className={`flex h-[50px] w-[244px] items-center justify-center rounded-[10px] px-[24px] text-[16px] leading-[19px] font-inter font-normal whitespace-nowrap transition-colors ${
+                      isFormComplete()
+                        ? "bg-[#D3590B] text-white"
+                        : "bg-[#E5E7EB] text-[#9CA3AF]"
+                    }`}
                   >
-                    + Ajouter une tâche
+                    Enregistrer
                   </button>
                 </div>
               </form>

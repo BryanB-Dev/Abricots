@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { toast } from 'sonner';
 import Input from '@/components/Input';
 import Button from '@/components/Button';
 import StyledLink from '@/components/Link';
@@ -10,29 +11,23 @@ import StyledLink from '@/components/Link';
 export default function RegisterPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({ email: '', password: '' });
-  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const [apiError, setApiError] = useState('');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setApiError('');
     
-    const newErrors = {};
-    if (!formData.email) newErrors.email = 'Email requis';
-    if (!formData.password) newErrors.password = 'Mot de passe requis';
-    if (formData.password && formData.password.length < 8) {
-      newErrors.password = 'Le mot de passe doit avoir au moins 8 caractères';
+    if (!formData.email || !formData.password) {
+      toast.error('Veuillez renseigner votre email et votre mot de passe.');
+      return;
     }
 
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
+    if (formData.password.length < 8) {
+      toast.error('Le mot de passe doit avoir au moins 8 caractères.');
       return;
     }
 
@@ -48,10 +43,10 @@ export default function RegisterPage() {
         router.push('/dashboard');
       } else {
         const data = await response.json();
-        setApiError(data.error || 'Erreur lors de l\'inscription');
+        toast.error(data.error || 'Erreur lors de l\'inscription');
       }
     } catch (error) {
-      setApiError('Erreur lors de l\'inscription');
+      toast.error('Erreur lors de l\'inscription');
     } finally {
       setLoading(false);
     }
@@ -86,7 +81,6 @@ export default function RegisterPage() {
                   placeholder="votre@email.com"
                   value={formData.email}
                   onChange={handleChange}
-                  error={errors.email}
                   required
                   className="w-[282px]"
                 />
@@ -98,16 +92,10 @@ export default function RegisterPage() {
                   placeholder="••••••••"
                   value={formData.password}
                   onChange={handleChange}
-                  error={errors.password}
                   required
                   className="w-[282px]"
                 />
               </div>
-
-              {/* Error message */}
-              {apiError && (
-                <p className="text-[12px] text-red-500 text-center">{apiError}</p>
-              )}
 
               {/* Button */}
               <Button

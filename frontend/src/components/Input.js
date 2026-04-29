@@ -35,7 +35,6 @@ export default function Input({
         />
         {icon && <div className="pointer-events-none absolute right-[17px] top-1/2 -translate-y-1/2 text-[#6B7280]">{icon}</div>}
       </div>
-      {error && <span className="text-[12px] text-red-500">{error}</span>}
     </div>
   );
 }

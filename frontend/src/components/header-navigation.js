@@ -17,7 +17,7 @@ function DashboardIcon({ active }) {
 }
 
 function ProjectsIcon({ active }) {
-  const fill = active ? '#D3590B' : '#D3590B';
+  const fill = active ? '#FFFFFF' : '#D3590B';
 
   return (
     <svg width="29" height="23" viewBox="0 0 29 23" fill="none" aria-hidden="true">
@@ -55,10 +55,13 @@ export default function HeaderNavigation({ token, userName }) {
   const initials = getInitials(userName);
 
   return (
-    <div className="flex w-full items-center justify-between gap-6">
-      <nav className="flex items-center gap-4">
+    <div className="flex w-full items-center">
+      <nav className="flex flex-1 items-center justify-center gap-4">
         {navigationItems.map((item) => {
-          const active = pathname === item.href;
+          const active =
+            item.href === '/projects'
+              ? pathname === '/projects' || pathname.startsWith('/projects/')
+              : pathname === item.href;
 
           return (
             <Link
@@ -84,7 +87,7 @@ export default function HeaderNavigation({ token, userName }) {
       <Link
         href="/profile"
         aria-label="Mon profil"
-        className={`flex h-[65px] w-[65px] shrink-0 items-center justify-center rounded-full px-3 py-[21px] ${
+        className={`ml-6 flex h-[65px] w-[65px] shrink-0 items-center justify-center rounded-full px-3 py-[21px] ${
           pathname === '/dashboard' ? 'bg-[#FFE8D9]' : 'bg-[#D3590B]'
         }`}
       >
