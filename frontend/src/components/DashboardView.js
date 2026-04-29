@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import Footer from './Footer';
+import ProjectCreateProjectModal from '@/components/ProjectCreateProjectModal';
 
 function ListIcon() {
   return (
@@ -193,9 +194,7 @@ export default function DashboardView({ user, tasks }) {
               </p>
             </div>
 
-            <button type="button" className="mt-[7px] flex h-[45px] w-[101px] items-center justify-center rounded-[10px] bg-[#1F1F1F] px-4 text-[14px] leading-[17px] font-inter font-normal text-white">
-              + Créer un projet
-            </button>
+            <ProjectCreateProjectModal />
           </div>
 
           <div className="mt-[39px] flex items-center gap-[10px]">

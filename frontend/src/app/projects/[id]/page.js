@@ -7,6 +7,7 @@ import Avatar from "@/components/Avatar";
 import Tag from "@/components/Tag";
 import ProjectTaskCard from "@/components/ProjectTaskCard";
 import ProjectCreateTaskModal from "@/components/ProjectCreateTaskModal";
+import ProjectEditProjectModal from "@/components/ProjectEditProjectModal";
 
 function getInitials(name, email) {
   const safeName = (name || "").trim();
@@ -204,11 +205,7 @@ export default async function ProjectDetailPage({ params }) {
             <div className="flex flex-col gap-[14px]">
               <div className="flex flex-wrap items-center gap-[8px]">
                 <h1 className="text-[24px] leading-[33px] font-manrope font-semibold text-[#1F1F1F]">{project.name}</h1>
-                {canEditProject && (
-                  <button type="button" className="text-[14px] leading-[17px] font-inter font-normal text-[#D3590B] underline underline-offset-2">
-                    Modifier
-                  </button>
-                )}
+                <ProjectEditProjectModal project={project} projectId={project.id} canEditProject={canEditProject} />
               </div>
               <p className="text-[18px] leading-[22px] font-inter font-normal text-[#6B7280]">{projectDescription}</p>
             </div>

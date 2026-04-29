@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Avatar from "@/components/Avatar";
 import Tag from "@/components/Tag";
 import ProgressBar from "@/components/ProgressBar";
+import ProjectCreateProjectModal from "@/components/ProjectCreateProjectModal";
 
 function getInitials(name, email) {
   const safeName = (name || "").trim();
@@ -176,9 +177,7 @@ export default async function ProjectsPage() {
             <p className="text-[18px] leading-[22px] font-inter font-normal text-black">Gérez vos projets</p>
           </div>
 
-          <button type="button" className="flex h-[50px] w-[181px] items-center justify-center rounded-[10px] bg-[#1F1F1F] text-[16px] leading-[19px] font-inter font-normal text-white">
-            + Créer un projet
-          </button>
+          <ProjectCreateProjectModal />
         </div>
 
         {projectDetails.length > 0 ? (
