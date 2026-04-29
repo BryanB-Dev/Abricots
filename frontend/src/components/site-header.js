@@ -1,30 +1,38 @@
 import Link from "next/link";
+import Image from "next/image";
+import { getBackendBaseUrl } from "@/lib/auth";
+import { getAuthToken } from "@/lib/session";
+import HeaderNavigation from "@/components/header-navigation";
 
-const navigationItems = [
-  { href: "/", label: "Accueil" },
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/projects", label: "Projets" },
-  { href: "/auth/login", label: "Connexion" },
-];
+export default async function SiteHeader() {
+  const token = await getAuthToken();
+  let userName = '';
 
-export default function SiteHeader() {
+  if (token) {
+    try {
+      const response = await fetch(`${getBackendBaseUrl()}/auth/profile`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        cache: 'no-store',
+      });
+
+      if (response.ok) {
+        const payload = await response.json();
+        userName = payload?.data?.user?.name || payload?.data?.user?.email || '';
+      }
+    } catch {
+      userName = '';
+    }
+  }
+
   return (
-    <header className="border-b border-surface-muted bg-surface/90 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-4 sm:px-10 lg:px-12 md:flex-row md:items-center md:justify-between">
-        <Link href="/" className="text-lg font-semibold tracking-tight text-foreground">
-          Abricot
+    <header className="h-[94px] w-full bg-white shadow-[0px_4px_12px_1px_rgba(0,0,0,0.02)]">
+      <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-6 px-6 md:px-[100px]">
+        <Link href="/dashboard" className="flex items-center">
+          <Image src="/logo_primary.svg" alt="Abricot" width={147} height={19} priority />
         </Link>
-        <nav className="flex flex-wrap gap-2">
-          {navigationItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-full px-4 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-surface-muted hover:text-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <HeaderNavigation userName={userName} />
       </div>
     </header>
   );
