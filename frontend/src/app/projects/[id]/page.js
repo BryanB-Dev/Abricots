@@ -184,7 +184,15 @@ export default async function ProjectDetailPage({ params }) {
     notFound();
   }
 
-  const tasks = project?.tasks || [];
+  const tasksResponse = await fetch(`${backendBaseUrl}/projects/${projectId}/tasks`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  const tasksPayload = tasksResponse.ok ? await tasksResponse.json() : null;
+  const tasks = tasksPayload?.data?.tasks || project?.tasks || [];
   const projectDescription = project?.description || "Aucune description disponible.";
   const userRole = project?.userRole;
   const canEditProject = userRole === "ADMIN";

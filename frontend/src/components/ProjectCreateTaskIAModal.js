@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Modal from "react-modal";
 import { toast } from "sonner";
 
 function CloseIcon() {
@@ -70,6 +71,28 @@ export default function ProjectCreateTaskIAModal({
     resetForm();
   };
 
+  // Fermer la modale avec Échap
+  useEffect(() => {
+    if (!isOpen || isSubmitting) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isSubmitting]);
+
+  // Fermer en cliquant sur l'overlay
+  const handleOverlayClick = (e) => {
+    if (e.target === e.currentTarget && !isSubmitting) {
+      setIsOpen(false);
+      resetForm();
+    }
+  };
+
   const isFormComplete = () => {
     return description.trim().length > 0;
   };
@@ -127,16 +150,32 @@ export default function ProjectCreateTaskIAModal({
         <span>IA</span>
       </button>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div
-            className="relative flex flex-col items-center justify-center rounded-[10px] bg-white p-[79px]"
-            style={{
-              width: "598px",
-              height: "797px",
-              gap: "56px",
-            }}
-          >
+      <Modal
+        isOpen={isOpen}
+        onRequestClose={closeModal}
+        shouldCloseOnEsc
+        shouldCloseOnOverlayClick
+        ariaHideApp={false}
+        overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+        style={{
+          content: {
+            inset: "auto",
+            padding: 0,
+            border: "none",
+            background: "transparent",
+            overflow: "visible",
+          },
+        }}
+      >
+        <div
+          className="relative flex flex-col items-center justify-center rounded-[10px] bg-white p-[79px]"
+          style={{
+            width: "598px",
+            height: "797px",
+            boxSizing: "border-box",
+            gap: "56px",
+          }}
+        >
             {/* Close button */}
             <button
               onClick={closeModal}
@@ -247,9 +286,8 @@ export default function ProjectCreateTaskIAModal({
                 <div className="flex-1" />
               </form>
             </div>
-          </div>
         </div>
-      )}
+      </Modal>
     </>
   );
 }

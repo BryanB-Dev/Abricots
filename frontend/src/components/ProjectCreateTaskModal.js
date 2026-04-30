@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Modal from "react-modal";
 import { toast } from "sonner";
 import Input from "@/components/Input";
 import Tag from "@/components/Tag";
@@ -119,6 +120,28 @@ export default function ProjectCreateTaskModal({
     resetForm();
   };
 
+  // Fermer la modale avec Échap
+  useEffect(() => {
+    if (!isOpen || isSubmitting) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isSubmitting]);
+
+  // Fermer en cliquant sur l'overlay
+  const handleOverlayClick = (e) => {
+    if (e.target === e.currentTarget && !isSubmitting) {
+      setIsOpen(false);
+      resetForm();
+    }
+  };
+
   const toggleAssignee = (id) => {
     setSelectedAssigneeIds((current) =>
       current.includes(id) ? current.filter((value) => value !== id) : [...current, id]
@@ -187,9 +210,27 @@ export default function ProjectCreateTaskModal({
         Créer une tâche
       </button>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4 py-6">
-          <div className="relative flex max-h-[calc(100vh-3rem)] w-full max-w-[598px] flex-col overflow-y-auto rounded-[10px] bg-white px-[73px] py-[79px] shadow-[0_30px_80px_rgba(0,0,0,0.18)]">
+      <Modal
+        isOpen={isOpen}
+        onRequestClose={closeModal}
+        shouldCloseOnEsc
+        shouldCloseOnOverlayClick
+        ariaHideApp={false}
+        overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4 py-6"
+        style={{
+          content: {
+            inset: "auto",
+            padding: 0,
+            border: "none",
+            background: "transparent",
+            overflow: "visible",
+          },
+        }}
+      >
+        <div
+          className="relative flex max-h-[calc(100vh-3rem)] flex-col overflow-y-auto rounded-[10px] bg-white px-[73px] py-[79px] shadow-[0_30px_80px_rgba(0,0,0,0.18)]"
+          style={{ width: "598px", boxSizing: "border-box" }}
+        >
             <button
               type="button"
               onClick={closeModal}
@@ -302,9 +343,8 @@ export default function ProjectCreateTaskModal({
                 </div>
               </form>
             </div>
-          </div>
         </div>
-      )}
+      </Modal>
     </>
   );
 }
