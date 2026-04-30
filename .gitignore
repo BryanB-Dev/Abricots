@@ -4,6 +4,9 @@ node_modules
 
 /generated/prisma
 
+# Build output
+dist/
+
 # Base de données
 *.db
 *.sqlite

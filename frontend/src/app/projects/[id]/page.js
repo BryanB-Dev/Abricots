@@ -7,6 +7,7 @@ import Avatar from "@/components/Avatar";
 import Tag from "@/components/Tag";
 import ProjectTaskCard from "@/components/ProjectTaskCard";
 import ProjectCreateTaskModal from "@/components/ProjectCreateTaskModal";
+import ProjectCreateTaskIAModal from "@/components/ProjectCreateTaskIAModal";
 import ProjectEditProjectModal from "@/components/ProjectEditProjectModal";
 
 function getInitials(name, email) {
@@ -218,10 +219,11 @@ export default async function ProjectDetailPage({ params }) {
               canCreateTask={canCreateTask}
               backendBaseUrl={backendBaseUrl}
             />
-            <button type="button" className="flex h-[50px] items-center justify-center gap-[10px] rounded-[10px] bg-[#D3590B] px-[24px] text-[16px] leading-[19px] font-inter font-normal text-white">
-              <StarIcon />
-              <span>IA</span>
-            </button>
+            <ProjectCreateTaskIAModal
+              projectId={project.id}
+              canCreateTask={canCreateTask}
+              backendBaseUrl={backendBaseUrl}
+            />
           </div>
         </div>
 
