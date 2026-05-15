@@ -142,6 +142,16 @@ export default function ProjectCreateTaskModal({
     }
   };
 
+  // Focus initial sur le titre lorsque la modale s'ouvre
+  useEffect(() => {
+    if (isOpen) {
+      const el = document.getElementById('create-task-title');
+      if (el && typeof el.focus === 'function') {
+        setTimeout(() => el.focus(), 50);
+      }
+    }
+  }, [isOpen]);
+
   const toggleAssignee = (id) => {
     setSelectedAssigneeIds((current) =>
       current.includes(id) ? current.filter((value) => value !== id) : [...current, id]
@@ -216,6 +226,7 @@ export default function ProjectCreateTaskModal({
         shouldCloseOnEsc
         shouldCloseOnOverlayClick
         ariaHideApp={false}
+        contentLabel="Créer une tâche"
         overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4 py-6"
         style={{
           content: {
@@ -241,12 +252,13 @@ export default function ProjectCreateTaskModal({
             </button>
 
             <div className="flex flex-col gap-[40px]">
-              <h2 className="text-[24px] leading-[33px] font-manrope font-semibold text-[#1F1F1F]">
+              <h2 id="create-task-title" className="text-[24px] leading-[33px] font-manrope font-semibold text-[#1F1F1F]">
                 Créer une tâche
               </h2>
 
               <form className="flex flex-col gap-[24px]" onSubmit={handleSubmit}>
                 <Input
+                  id="create-task-title"
                   label="Titre"
                   required
                   value={title}
@@ -289,6 +301,8 @@ export default function ProjectCreateTaskModal({
                             key={member.id}
                             type="button"
                             onClick={() => toggleAssignee(member.id)}
+                            aria-pressed={isSelected}
+                            aria-label={`${isSelected ? 'Retirer' : 'Assigner'} ${member.name}`}
                             className={`flex items-center gap-[6px] rounded-full border px-[10px] py-[4px] transition-colors ${
                               isSelected ? "border-[#D3590B] bg-[#FFE8D9]" : "border-transparent bg-transparent"
                             }`}
@@ -316,6 +330,8 @@ export default function ProjectCreateTaskModal({
                         key={status.value}
                         type="button"
                         onClick={() => setSelectedStatus(status.value)}
+                        aria-pressed={selectedStatus === status.value}
+                        aria-label={`Statut ${status.label}`}
                         className="rounded-full"
                       >
                         <Tag

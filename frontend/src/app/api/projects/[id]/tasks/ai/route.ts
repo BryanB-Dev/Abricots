@@ -128,6 +128,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const token = cookieStore.get(AUTH_TOKEN_COOKIE)?.value;
 
     // Retrieval step: load project tasks and keep the most similar ones.
+    // Prefer embeddings-based similarity (OpenAI or HuggingFace) when an API key is available,
+    // otherwise fall back to simple token overlap scoring.
     let similarTasks: any[] = [];
     if (token) {
       try {
@@ -146,14 +148,101 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
               ? tasksPayload
               : [];
 
-          similarTasks = taskList
-            .map((task: any) => ({
-              ...task,
-              _score: scoreSimilarity(description, `${task?.title || ""} ${task?.description || ""}`),
-            }))
-            .filter((task: any) => task._score > 0)
-            .sort((a: any, b: any) => b._score - a._score)
-            .slice(0, 6);
+          // Try embeddings first
+          const openaiKey = process.env.OPENAI_API_KEY;
+          const hfKey = process.env.HF_API_KEY;
+
+          const getEmbedding = async (text: string): Promise<number[] | null> => {
+            try {
+              if (openaiKey) {
+                const res = await fetch("https://api.openai.com/v1/embeddings", {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${openaiKey}`,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ model: "text-embedding-3-small", input: text }),
+                });
+
+                if (!res.ok) return null;
+                const j = await res.json();
+                const vec = j?.data?.[0]?.embedding;
+                return Array.isArray(vec) ? vec : null;
+              }
+
+              if (hfKey) {
+                // Hugging Face embeddings: POST to model endpoint with inputs; model chosen by env or default
+                const hfModel = process.env.NEXT_PUBLIC_HF_EMBEDDING_MODEL || "sentence-transformers/all-MiniLM-L6-v2";
+                const res = await fetch(`https://api-inference.huggingface.co/models/${hfModel}`, {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${hfKey}`,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ inputs: text }),
+                });
+
+                if (!res.ok) return null;
+                const json = await res.json();
+                // HF may return { embeddings: [...] } or [{embedding: [...] }] or {embedding: [...]}
+                const candidate = json?.embedding || json?.embeddings || (Array.isArray(json) && (json[0]?.embedding || json[0]?.vector));
+                if (Array.isArray(candidate)) return candidate;
+                // Some models return directly an array
+                if (Array.isArray(json)) {
+                  const first = json[0];
+                  if (Array.isArray(first)) return first;
+                }
+                return null;
+              }
+
+              return null;
+            } catch {
+              return null;
+            }
+          };
+
+          const cosine = (a: number[], b: number[]) => {
+            let dot = 0;
+            let na = 0;
+            let nb = 0;
+            for (let i = 0; i < Math.min(a.length, b.length); i++) {
+              dot += a[i] * b[i];
+              na += a[i] * a[i];
+              nb += b[i] * b[i];
+            }
+            if (na === 0 || nb === 0) return 0;
+            return dot / (Math.sqrt(na) * Math.sqrt(nb));
+          };
+
+          let promptEmbedding: number[] | null = null;
+          try {
+            promptEmbedding = await getEmbedding(description);
+          } catch {
+            promptEmbedding = null;
+          }
+
+          if (promptEmbedding) {
+            const scored: any[] = [];
+            for (const task of taskList) {
+              const content = `${task?.title || ""} ${task?.description || ""}`;
+              const emb = await getEmbedding(content).catch(() => null);
+              if (!Array.isArray(emb)) continue;
+              const sim = cosine(promptEmbedding, emb);
+              if (sim > 0) scored.push({ ...task, _score: sim });
+            }
+
+            similarTasks = scored.sort((a, b) => b._score - a._score).slice(0, 6);
+          } else {
+            // fallback lexical scoring
+            similarTasks = taskList
+              .map((task: any) => ({
+                ...task,
+                _score: scoreSimilarity(description, `${task?.title || ""} ${task?.description || ""}`),
+              }))
+              .filter((task: any) => task._score > 0)
+              .sort((a: any, b: any) => b._score - a._score)
+              .slice(0, 6);
+          }
         }
       } catch {
         // Retrieval failures should not block generation.
