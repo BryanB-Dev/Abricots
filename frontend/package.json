@@ -12,7 +12,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "next": "16.2.4",
+    "next": "16.5.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-modal": "^3.16.3",
@@ -22,7 +22,7 @@
     "@tailwindcss/postcss": "^4",
     "@types/react": "19.2.14",
     "eslint": "^9",
-    "eslint-config-next": "16.2.4",
+    "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.8.3",
     "tailwindcss": "^4"
